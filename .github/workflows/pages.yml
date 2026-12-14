@@ -1,0 +1,50 @@
+name: Publicar teste no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+      - name: Preparar site
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          if [ -f index.html ]; then
+            rsync -a --exclude='.git' --exclude='.github' --exclude='_site' ./ _site/
+          elif [ -f Cantinho_do_Acai_MARK_2.3.0.zip ]; then
+            unzip -q Cantinho_do_Acai_MARK_2.3.0.zip -d _extract
+            cp -a _extract/cantinho-do-acai-v2.3.0/. _site/
+          else
+            echo 'Nenhum site ou pacote MARK 2.3.0 encontrado.'
+            exit 1
+          fi
+          test -f _site/index.html
+          test -f _site/configurador.html
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+      - name: Enviar artefato
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v4
