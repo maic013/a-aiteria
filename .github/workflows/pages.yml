@@ -30,8 +30,8 @@ jobs:
           mkdir -p _site
           if [ -f index.html ]; then
             rsync -a --exclude='.git' --exclude='.github' --exclude='_site' ./ _site/
-          elif [ -f Cantinho_do_Acai_MARK_2.3.0.zip ]; then
-            unzip -q Cantinho_do_Acai_MARK_2.3.0.zip -d _extract
+          elif ls Cantinho_do_Acai_MARK_*.zip >/dev/null 2>&1; then
+            unzip -q "$(ls Cantinho_do_Acai_MARK_*.zip | sort | tail -1)" -d _extract
             cp -a _extract/cantinho-do-acai-v2.3.0/. _site/
           else
             echo 'Nenhum site ou pacote MARK 2.3.0 encontrado.'
